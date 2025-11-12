@@ -1,7 +1,9 @@
 import type { RouteObject } from 'react-router-dom'
 import Layout from '../components/Common/Layout/Layout'
-import { HomePage, ProductPage } from '../pages'
+import { HomePage, ProductDetailPage, ProductPage } from '../pages'
 import { ROUTES } from '../constants/routes'
+import { CartPage } from '@/pages/CartPage'
+import { LoginPage } from '@/pages/loginPage'
 
 /**
  * Application routes configuration
@@ -20,11 +22,20 @@ export const routesConfig: RouteObject[] = [
         path: ROUTES.PRODUCTS,
         element: <ProductPage />,
       },
+
+      {
+        path: ROUTES.PRODUCT_DETAIL,
+        element: <ProductDetailPage />,
+      },
       // Thêm các routes khác ở đây:
-      // {
-      //   path: ROUTES.CART,
-      //   element: <CartPage />,
-      // },
+      {
+        path: ROUTES.CART,
+        element: <CartPage />,
+      },
+      {
+        path: ROUTES.LOGIN,
+        element: <LoginPage />,
+      },
     ],
   },
 ]

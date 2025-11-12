@@ -6,7 +6,7 @@ export const useHome = () => {
     queryKey: ['home'],
     queryFn: async () => {
       const response = await homeService.getProducts()
-      return response
+      return response.data.slice(0, 8)
     },
   })
   return {

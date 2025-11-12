@@ -1,11 +1,3 @@
-export interface CategoryDTO {
-  categoryId: number
-  categoryName: string
-  description: string
-  parentId: number | null
-  createdAt: string
-}
-
 export interface HomeDTO {
   productId: number
   categoryId: number
@@ -17,5 +9,4 @@ export interface HomeDTO {
   isActive: boolean
   createdAt: string
   updatedAt: string
-  category?: CategoryDTO
 }
