@@ -1,0 +1,112 @@
+# 🤖 Cursor AI Rules for MarketHub Frontend
+
+## 📖 Main Rules Documents
+
+**IMPORTANT**: Before generating any code, you MUST read and follow the comprehensive coding rules in:
+
+👉 **`.cursor/rules/AI_CODING_RULES.md`** - Complete coding guidelines
+👉 **`.cursor/rules/PROJECT_RULES.md`** - Project-specific rules
+
+This file contains:
+
+- Project structure standards
+- Naming conventions
+- Component guidelines
+- API layer patterns
+- State management patterns
+- Routing guidelines
+- TypeScript guidelines
+- Code templates
+- Best practices
+- Complete workflow for building features
+
+## 🎯 Quick Reference
+
+### Project Structure
+
+```
+src/
+├── api/              # API calls
+├── components/       # Reusable components only
+│   └── common/       # Button, Input, Modal, Loading...
+│   └── layout/       # Header, Footer, Sidebar, MainLayout
+├── features/         # Feature-specific UI components
+│   ├── auth/components/      # LoginForm, RegisterForm...
+│   ├── products/components/  # ProductCard, ProductList...
+│   ├── cart/components/      # CartItem, CartSummary...
+│   └── orders/components/    # OrderCard, OrderStatus...
+├── pages/            # Page components
+├── hooks/            # Custom hooks
+├── store/            # Zustand state
+├── routes/           # Routing config
+├── utils/            # Utilities
+├── constants/        # Constants
+├── types/            # TypeScript types
+└── ...
+```
+
+### Key Principles
+
+1. **TypeScript First**: Always use TypeScript with proper types
+2. **No Semicolons**: Project uses semicolon-free style
+3. **Folder Structure**: Each component/page in its own folder
+4. **Absolute Imports**: Use `@/` aliases
+5. **Direct Imports**: Import directly from component files (no barrel exports)
+6. **Tailwind CSS**: Primary styling method
+7. **Zustand**: State management
+8. **React Router v7**: Routing
+
+### Code Style
+
+```typescript
+// ✅ GOOD
+export const MyComponent = () => {
+  const [state, setState] = useState(false)
+
+  return <div className="px-4 py-2">Content</div>
+}
+
+// ❌ BAD (with semicolons)
+export const MyComponent = () => {
+  const [state, setState] = useState(false);
+
+  return <div className="px-4 py-2">Content</div>;
+};
+```
+
+### Workflow for New Features
+
+1. Create types → `src/types/[feature].types.ts`
+2. Create API → `src/api/endpoints/[feature].api.ts`
+3. Create hook (optional) → `src/hooks/use[Feature].ts`
+4. Create feature UI components → `src/features/[feature]/components/`
+5. Create page → `src/pages/[Feature]/`
+6. Add route → `src/routes/routes.config.tsx`
+
+### Component Organization
+
+- **Reusable components** → `src/components/common/` (Button, Input, Modal...)
+- **Layout components** → `src/components/layout/` (Header, Footer...)
+- **Feature-specific UI** → `src/features/[feature]/components/` (ProductCard, LoginForm...)
+
+### Import Examples
+
+```typescript
+// Import trực tiếp từ file component (không dùng barrel exports)
+import { Button } from '@/components/common/Button/Button'
+import { Input } from '@/components/common/Input/Input'
+import { Header } from '@/components/layout/Header/Header'
+import { ProductCard } from '@/features/products/components/ProductCard'
+import { LoginForm } from '@/features/auth/components/LoginForm'
+```
+
+## 📚 Additional Documentation
+
+- `README.md` - Project overview
+- `QUICKSTART.md` - Getting started guide
+- `.cursor/rules/AI_CODING_RULES.md` - Comprehensive rules (official)
+- `REFACTORING_SUMMARY.md` - Refactoring details
+
+---
+
+**Remember**: Always check `.cursor/rules/AI_CODING_RULES.md` for complete guidelines before coding!

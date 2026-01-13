@@ -1,0 +1,884 @@
+---
+alwaysApply: true
+---
+
+## 1. TỔNG QUAN CẤU TRÚC
+
+### Cấu trúc thư mục chính
+
+```
+src/
+├── api/              # HTTP requests & API calls
+├── assets/           # Static assets (images, fonts)
+├── components/       # React components
+│   ├── common/       # Reusable components
+│   └── layout/       # Layout components
+├── pages/            # Page components (route pages)
+├── features/         # Feature modules (optional, for large apps)
+├── hooks/            # Custom React hooks
+├── store/            # State management (Redux/Zustand)
+├── routes/           # Routing configuration
+├── utils/            # Utility functions
+├── constants/        # Constants & configs
+├── contexts/         # React contexts
+├── styles/           # Global styles (SCSS)
+├── types/            # TypeScript types
+├── config/           # App configurations
+├── lib/              # Third-party library setups
+└── locales/          # i18n translations
+```
+
+### Nguyên tắc tổ chức
+
+- **Separation of Concerns**: Tách biệt UI, logic, data, styling
+- **Single Responsibility**: Mỗi file/folder chỉ làm 1 việc
+- **DRY (Don't Repeat Yourself)**: Tái sử dụng tối đa
+- **Scalability**: Dễ mở rộng và maintain
+
+---
+
+## 2. NAMING CONVENTIONS
+
+### File Naming
+
+| Loại File       | Convention                 | Ví dụ                               |
+| --------------- | -------------------------- | ----------------------------------- |
+| React Component | PascalCase                 | `Button.tsx`, `UserProfile.tsx`     |
+| Hook            | camelCase với prefix `use` | `useAuth.ts`, `useFetch.ts`         |
+| Utility         | camelCase                  | `formatters.ts`, `validators.ts`    |
+| Type/Interface  | PascalCase                 | `user.types.ts`, `product.types.ts` |
+| Constant        | camelCase                  | `apiEndpoints.ts`, `routePaths.ts`  |
+| CSS Module      | Component.module.scss      | `Button.module.scss`                |
+| Test            | Component.test.tsx         | `Button.test.tsx`                   |
+
+### Variable Naming
+
+```typescript
+// ✅ GOOD - Descriptive names
+const userList = []
+const isLoading = false
+const maxRetries = 3
+
+// ❌ BAD - Unclear names
+const list = []
+const flag = false
+const num = 3
+```
+
+### Function Naming
+
+```typescript
+// ✅ GOOD - Verb + Noun
+const fetchUserData = () => {}
+const handleSubmit = () => {}
+const validateEmail = () => {}
+
+// ❌ BAD
+const data = () => {}
+const submit = () => {}
+const email = () => {}
+```
+
+### Constants Naming
+
+```typescript
+// ✅ GOOD - UPPER_SNAKE_CASE for true constants
+export const API_BASE_URL = 'https://api.example.com'
+export const MAX_ITEMS_PER_PAGE = 20
+export const ERROR_MESSAGES = {
+  /* ... */
+}
+
+// ✅ GOOD - camelCase for config objects
+export const apiEndpoints = {
+  AUTH: { LOGIN: '/auth/login' },
+}
+```
+
+---
+
+## 3. IMPORT/EXPORT RULES
+
+### Import Order
+
+```typescript
+// 1. External libraries
+import React, { useState, useEffect } from 'react'
+import axios from 'axios'
+
+// 2. Internal aliases (absolute imports)
+import { Button } from '@/components/common'
+import { useAuth } from '@/hooks'
+import { API_ENDPOINTS } from '@/constants'
+
+// 3. Relative imports
+import { formatDate } from './utils'
+import styles from './Component.module.scss'
+
+// 4. Types (if separated)
+import type { User } from '@/types'
+```
+
+### Export Strategies
+
+#### Named Exports (Preferred)
+
+```typescript
+// ✅ GOOD - Named exports
+export const Button = () => {
+  /* ... */
+}
+export const Input = () => {
+  /* ... */
+}
+```
+
+#### Default Exports (For pages & main components)
+
+```typescript
+// ✅ GOOD - Default export for pages
+const HomePage = () => {
+  /* ... */
+}
+export default HomePage
+```
+
+#### Barrel Exports (index.ts)
+
+```typescript
+// components/common/index.ts
+export { Button } from './Button'
+export { Input } from './Input'
+export { Modal } from './Modal'
+
+// Usage
+import { Button, Input, Modal } from '@/components/common'
+```
+
+---
+
+## 4. COMPONENT GUIDELINES
+
+### Component Structure
+
+```typescript
+/**
+ * @file Button Component
+ * @description Reusable button component with variants
+ */
+
+import React from 'react';
+import styles from './Button.module.scss';
+
+// 1. Types/Interfaces
+interface ButtonProps {
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+  disabled?: boolean;
+  onClick?: () => void;
+  children: React.ReactNode;
+}
+
+// 2. Component
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'primary',
+  size = 'md',
+  disabled = false,
+  onClick,
+  children,
+}) => {
+  // 3. Hooks
+  const [isClicked, setIsClicked] = React.useState(false);
+
+  // 4. Functions
+  const handleClick = () => {
+    setIsClicked(true);
+    onClick?.();
+  };
+
+  // 5. Render
+  return (
+    <button
+      className={`${styles.button} ${styles[variant]} ${styles[size]}`}
+      disabled={disabled}
+      onClick={handleClick}
+    >
+      {children}
+    </button>
+  );
+};
+
+// 6. Default props (if needed)
+Button.defaultProps = {
+  variant: 'primary',
+  size: 'md',
+  disabled: false,
+};
+```
+
+### Component Folder Structure
+
+```
+Button/
+├── Button.tsx           # Component logic
+├── Button.module.scss   # Scoped styles
+├── Button.test.tsx      # Unit tests
+└── index.ts             # Export file
+```
+
+### Component Best Practices
+
+```typescript
+// ✅ GOOD - Small, focused components
+const UserAvatar = ({ user }) => (
+  <img src={user.avatar} alt={user.name} />
+);
+
+// ❌ BAD - Too many responsibilities
+const UserProfile = () => {
+  // Fetching data
+  // Validation
+  // Rendering
+  // Business logic
+};
+
+// ✅ GOOD - Extract hooks for logic
+const useUserData = (userId) => {
+  // Data fetching logic
+};
+
+const UserProfile = () => {
+  const { user, loading } = useUserData(userId);
+  return <div>{/* Simple rendering */}</div>;
+};
+```
+
+---
+
+## 5. API LAYER GUIDELINES
+
+### Axios Configuration
+
+```typescript
+// api/axios.config.ts
+import axios from 'axios'
+
+export const axiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+```
+
+### Interceptors
+
+```typescript
+// api/interceptors/request.interceptor.ts
+import { axiosInstance } from '../axios.config'
+
+axiosInstance.interceptors.request.use(
+  config => {
+    const token = localStorage.getItem('access_token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  error => Promise.reject(error)
+)
+```
+
+### API Endpoints
+
+```typescript
+// api/endpoints/auth.api.ts
+import { axiosInstance } from '../axios.config'
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    axiosInstance.post('/auth/login', { email, password }),
+
+  register: (userData: RegisterData) =>
+    axiosInstance.post('/auth/register', userData),
+
+  logout: () => axiosInstance.post('/auth/logout'),
+
+  getProfile: () => axiosInstance.get('/auth/me'),
+}
+```
+
+### API Response Handling
+
+```typescript
+// types/common.types.ts
+export interface ApiResponse<T> {
+  data: T
+  message: string
+  success: boolean
+}
+
+// Usage
+const response = await authApi.login(email, password)
+const { data, message, success } = response.data as ApiResponse<User>
+```
+
+---
+
+## 6. STATE MANAGEMENT
+
+### Zustand Store (Recommended for this project)
+
+```typescript
+// store/slices/authSlice.ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+interface AuthState {
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  login: (user: User, token: string) => void
+  logout: () => void
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    set => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+
+      login: (user, token) =>
+        set({
+          user,
+          token,
+          isAuthenticated: true,
+        }),
+
+      logout: () =>
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        }),
+    }),
+    {
+      name: 'auth-storage', // LocalStorage key
+    }
+  )
+)
+```
+
+### Usage in Components
+
+```typescript
+const LoginPage = () => {
+  const { login } = useAuthStore();
+
+  const handleSubmit = async (email, password) => {
+    const response = await authApi.login(email, password);
+    login(response.data.user, response.data.token);
+  };
+
+  return (/* ... */);
+};
+```
+
+---
+
+## 7. ROUTING GUIDELINES
+
+### Route Configuration
+
+```typescript
+// routes/routes.config.tsx
+import { lazy } from 'react';
+
+const HomePage = lazy(() => import('@/pages/Home'));
+const LoginPage = lazy(() => import('@/pages/Login'));
+const DashboardPage = lazy(() => import('@/pages/Dashboard'));
+
+export const routes = [
+  {
+    path: '/',
+    element: <HomePage />,
+    public: true,
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+    public: true,
+  },
+  {
+    path: '/dashboard',
+    element: <DashboardPage />,
+    public: false, // Protected
+  },
+];
+```
+
+### App Router
+
+```typescript
+// routes/AppRouter.tsx
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Suspense } from 'react';
+import { routes } from './routes.config';
+import { PrivateRoute } from './PrivateRoute';
+import { Loading } from '@/components/common';
+
+export const AppRouter = () => (
+  <BrowserRouter>
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        {routes.map((route) => (
+          <Route
+            key={route.path}
+            path={route.path}
+            element={
+              route.public ? (
+                route.element
+              ) : (
+                <PrivateRoute>{route.element}</PrivateRoute>
+              )
+            }
+          />
+        ))}
+      </Routes>
+    </Suspense>
+  </BrowserRouter>
+);
+```
+
+### Private Route
+
+```typescript
+// routes/PrivateRoute.tsx
+import { Navigate } from 'react-router-dom';
+import { useAuthStore } from '@/store';
+
+export const PrivateRoute = ({ children }) => {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
+```
+
+---
+
+## 8. TYPESCRIPT GUIDELINES
+
+### Type Definitions
+
+```typescript
+// types/user.types.ts
+export interface User {
+  id: string
+  email: string
+  name: string
+  role: 'admin' | 'user'
+  createdAt: string
+  updatedAt: string
+}
+
+export interface RegisterData {
+  email: string
+  password: string
+  name: string
+}
+
+export type UserRole = User['role']
+```
+
+### Component Props Types
+
+```typescript
+// ✅ GOOD - Interface for props
+interface ButtonProps {
+  variant?: 'primary' | 'secondary'
+  children: React.ReactNode
+  onClick?: () => void
+}
+
+export const Button: React.FC<ButtonProps> = props => {
+  /* ... */
+}
+```
+
+### Generic Types
+
+```typescript
+// ✅ GOOD - Generic for reusable types
+interface ApiResponse<T> {
+  data: T
+  message: string
+}
+
+const response: ApiResponse<User> = await fetchUser()
+```
+
+---
+
+## 9. STYLING GUIDELINES
+
+### Tailwind CSS (Primary)
+
+```typescript
+// ✅ GOOD - Use Tailwind classes
+const Button = () => (
+  <button className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+    Click me
+  </button>
+);
+```
+
+### Ant Design (Component Library)
+
+```typescript
+// ✅ GOOD - Use Ant Design components
+import { Button, Input, Form, Table, Card } from 'antd'
+import { UserOutlined, LockOutlined } from '@ant-design/icons'
+
+const LoginForm = () => {
+  return (
+    <Form>
+      <Form.Item name="email">
+        <Input prefix={<UserOutlined />} placeholder="Email" />
+      </Form.Item>
+      <Form.Item name="password">
+        <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+      </Form.Item>
+      <Button type="primary" htmlType="submit">
+        Login
+      </Button>
+    </Form>
+  )
+}
+```
+
+**Ant Design Best Practices:**
+
+- ✅ Use Ant Design for complex UI components (Table, Form, Modal, DatePicker, etc.)
+- ✅ Combine Tailwind CSS for layout and spacing with Ant Design components
+- ✅ Use `@ant-design/icons` for icons
+- ✅ Customize Ant Design theme via `ConfigProvider` if needed
+- ❌ Don't override Ant Design styles with inline styles
+- ❌ Don't mix Ant Design components with custom CSS that conflicts
+
+**Combining Tailwind + Ant Design:**
+
+```typescript
+// ✅ GOOD - Tailwind for layout, Ant Design for components
+import { Card, Button } from 'antd'
+
+const ProductCard = () => (
+  <div className="grid grid-cols-3 gap-4 p-4">
+    <Card className="shadow-lg">
+      <h2 className="text-xl font-bold mb-4">Product Name</h2>
+      <Button type="primary" className="w-full">
+        Add to Cart
+      </Button>
+    </Card>
+  </div>
+)
+```
+
+### CSS Modules (For complex styles)
+
+```scss
+// Button.module.scss
+.button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s;
+
+  &.primary {
+    background-color: #3b82f6;
+    color: white;
+  }
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+```
+
+```typescript
+// Button.tsx
+import styles from './Button.module.scss';
+
+const Button = () => (
+  <button className={`${styles.button} ${styles.primary}`}>
+    Click me
+  </button>
+);
+```
+
+---
+
+## 10. TESTING GUIDELINES
+
+### Unit Test Structure
+
+```typescript
+// Button.test.tsx
+import { render, screen, fireEvent } from '@testing-library/react';
+import { Button } from './Button';
+
+describe('Button Component', () => {
+  it('renders correctly', () => {
+    render(<Button>Click me</Button>);
+    expect(screen.getByText('Click me')).toBeInTheDocument();
+  });
+
+  it('calls onClick when clicked', () => {
+    const handleClick = jest.fn();
+    render(<Button onClick={handleClick}>Click me</Button>);
+
+    fireEvent.click(screen.getByText('Click me'));
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('is disabled when disabled prop is true', () => {
+    render(<Button disabled>Click me</Button>);
+    expect(screen.getByText('Click me')).toBeDisabled();
+  });
+});
+```
+
+---
+
+## 11. CODE TEMPLATES
+
+### Custom Hook Template
+
+```typescript
+/**
+ * @file use[Name] Hook
+ * @description [Description]
+ */
+
+import { useState, useEffect } from 'react';
+
+export const use[Name] = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    // Logic here
+  }, []);
+
+  return { data, loading, error };
+};
+```
+
+### Page Template
+
+```typescript
+/**
+ * @file [Name] Page
+ * @description [Description]
+ */
+
+import React from 'react';
+import { MainLayout } from '@/components/layout';
+
+const [Name]Page: React.FC = () => {
+  // Hooks
+  // State
+  // Functions
+
+  return (
+    <MainLayout>
+      <div className="container mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold mb-6">[Page Title]</h1>
+        {/* Content */}
+      </div>
+    </MainLayout>
+  );
+};
+
+export default [Name]Page;
+```
+
+### API Endpoint Template
+
+```typescript
+/**
+ * @file [Name] API
+ * @description API endpoints for [Name]
+ */
+
+import { axiosInstance } from '../axios.config';
+import type { [Name] } from '@/types';
+
+export const [name]Api = {
+  getAll: () =>
+    axiosInstance.get<[Name][]>('/[name]'),
+
+  getById: (id: string) =>
+    axiosInstance.get<[Name]>(`/[name]/${id}`),
+
+  create: (data: Partial<[Name]>) =>
+    axiosInstance.post<[Name]>('/[name]', data),
+
+  update: (id: string, data: Partial<[Name]>) =>
+    axiosInstance.put<[Name]>(`/[name]/${id}`, data),
+
+  delete: (id: string) =>
+    axiosInstance.delete(`/[name]/${id}`),
+};
+```
+
+---
+
+## 📝 CHECKLIST KHI GENERATE CODE
+
+### Component Checklist
+
+- [ ] File đặt tên đúng convention (PascalCase)
+- [ ] JSDoc comment mô tả component
+- [ ] TypeScript props interface định nghĩa đầy đủ
+- [ ] Props có default values hợp lý
+- [ ] Component tách biệt logic và UI
+- [ ] Styles sử dụng Tailwind, Ant Design hoặc CSS Module
+- [ ] Export qua index.ts
+
+### API Checklist
+
+- [ ] Sử dụng axiosInstance đã config
+- [ ] TypeScript types cho request/response
+- [ ] Error handling đầy đủ
+- [ ] Tách riêng theo module (auth, user, product...)
+
+### Hook Checklist
+
+- [ ] Tên hook bắt đầu bằng `use`
+- [ ] Return object với data, loading, error
+- [ ] Cleanup trong useEffect
+- [ ] TypeScript types đầy đủ
+
+### Page Checklist
+
+- [ ] Lazy load bằng React.lazy()
+- [ ] Sử dụng MainLayout wrapper
+- [ ] SEO metadata (title, description)
+- [ ] Loading và Error states
+
+---
+
+## 🚀 WORKFLOW KHI PHÁT TRIỂN FEATURE MỚI
+
+1. **Tạo Types** → `src/types/[feature].types.ts`
+2. **Tạo API** → `src/api/endpoints/[feature].api.ts`
+3. **Tạo Store** (nếu cần) → `src/store/slices/[feature]Slice.ts`
+4. **Tạo Hook** (nếu cần) → `src/hooks/use[Feature].ts`
+5. **Tạo Components** → `src/components/[feature]/`
+6. **Tạo Page** → `src/pages/[Feature]/`
+7. **Thêm Route** → `src/routes/routes.config.tsx`
+8. **Test** → `tests/unit/[feature].test.tsx`
+
+---
+
+## ⚡ BEST PRACTICES
+
+### DO ✅
+
+- Sử dụng TypeScript strict mode
+- Viết JSDoc comments cho functions/components
+- Tách logic ra hooks
+- Lazy load pages
+- Use absolute imports (`@/`)
+- Validate props với TypeScript
+- Handle loading & error states
+- Write unit tests
+
+### DON'T ❌
+
+- Không inline styles trong JSX
+- Không hardcode values (dùng constants)
+- Không fetch data trong components (dùng hooks)
+- Không skip TypeScript types (dùng `any`)
+- Không commit code chưa lint/format
+- Không duplicate code (DRY principle)
+
+---
+
+## 📦 DEPENDENCIES
+
+### Core Dependencies
+
+- `react` - UI library
+- `react-dom` - React DOM renderer
+- `react-router-dom` - Routing
+- `axios` - HTTP client
+- `zustand` - State management
+- `@tanstack/react-query` - Data fetching
+- `antd` - UI component library
+- `@ant-design/icons` - Icon library
+- `tailwindcss` - Utility-first CSS framework
+
+### Dev Dependencies
+
+- `typescript` - Type checking
+- `vite` - Build tool
+- `eslint` - Linting
+- `prettier` - Code formatting
+- `vitest` - Testing
+
+---
+
+## 🔄 VERSION CONTROL
+
+### Commit Message Format
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+### Types
+
+- `feat`: New feature
+- `fix`: Bug fix
+- `docs`: Documentation
+- `style`: Code style (formatting)
+- `refactor`: Code refactoring
+- `test`: Adding tests
+- `chore`: Maintenance
+
+### Examples
+
+```
+feat(auth): add login functionality
+
+- Implement login form
+- Add authentication API
+- Setup auth store
+
+Closes #123
+```
+
+---
+
+## 📞 CONTACT & SUPPORT
+
+- **Project**: MarketHub Frontend
+- **Framework**: React 19 + TypeScript
+- **Build Tool**: Vite (Rolldown)
+- **State**: Zustand
+- **Styling**: Tailwind CSS (Primary) + Ant Design (Components)
+
+---
+
+**💡 Lưu ý**: File này sẽ được AI đọc để tự động generate code theo chuẩn. Khi có thay đổi về cấu trúc hoặc quy tắc, cập nhật file này!

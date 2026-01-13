@@ -1,15 +1,7 @@
-import { useRoutes } from 'react-router-dom'
-import { routesConfig } from './config/routes'
-import { ScrollToTop } from './components/Common/ScrollToTop'
+import { AppRouter } from '@/routes/AppRouter'
 
 function App() {
-  const routes = useRoutes(routesConfig)
-  return (
-    <>
-      <ScrollToTop />
-      {routes}
-    </>
-  )
+  return <AppRouter />
 }
 
 export default App
